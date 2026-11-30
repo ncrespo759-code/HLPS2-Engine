@@ -50,6 +50,16 @@ jobs:
       - name: Verify stable ELF
         run: test -s ps2/hlps2.elf
 
+      - name: Prepare bootable-disc staging artifact
+        run: |
+          rm -rf build/disc
+          mkdir -p build/disc
+          cp disc/SYSTEM.CNF build/disc/SYSTEM.CNF
+          cp ps2/hlps2.elf build/disc/HLPS2.ELF
+          cp -R disc/VALVE build/disc/VALVE
+          test -s build/disc/SYSTEM.CNF
+          test -s build/disc/HLPS2.ELF
+
       - name: Build isolated VU1 test ELF
         run: make -C ps2 vu1-test
 
@@ -70,4 +80,11 @@ jobs:
             ps2/hlps2.elf
             ps2/hlps2-vu1-test.elf
             ps2/hlps2-vu1-triangle-test.elf
+          if-no-files-found: error
+
+      - name: Publish PS2 disc staging layout (not an ISO)
+        uses: actions/upload-artifact@v4
+        with:
+          name: hlps2-ps2-disc-staging
+          path: build/disc/
           if-no-files-found: error
