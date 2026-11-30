@@ -1,0 +1,2 @@
+HLPS2 DISC FILE TEST
+If this text can be read by the PS2 ELF, CD/DVD file I/O is working.
