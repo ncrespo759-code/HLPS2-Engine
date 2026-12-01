@@ -34,6 +34,9 @@ jobs:
           command -v dvp-as
           command -v make
           test -f "$PS2SDK/samples/Makefile.eeglobal"
+          test -s "$PS2SDK/iop/irx/iomanX.irx"
+          test -s "$PS2SDK/iop/irx/fileXio.irx"
+          test -x "$PS2SDK/bin/bin2c"
 
       - name: Test host-side VTF asset converter
         run: python3 tools/asset_pipeline/vtf_to_hlps2.py --self-test
@@ -49,6 +52,25 @@ jobs:
 
       - name: Verify stable ELF
         run: test -s ps2/hlps2.elf
+
+      - name: Build isolated DVD file-I/O diagnostic ELF
+        run: make -C ps2 fileio-test
+
+      - name: Verify DVD file-I/O diagnostic ELF
+        run: test -s ps2/hlps2-fileio-test.elf
+
+      - name: Prepare bootable-disc staging artifact
+        run: |
+          rm -rf build/disc
+          mkdir -p build/disc
+          cp disc/SYSTEM.CNF build/disc/SYSTEM.CNF
+          cp ps2/hlps2.elf build/disc/HLPS2.ELF
+          cp ps2/hlps2-fileio-test.elf build/disc/HLPS2-FILEIO.ELF
+          cp -R disc/VALVE build/disc/VALVE
+          test -s build/disc/SYSTEM.CNF
+          test -s build/disc/HLPS2.ELF
+          test -s build/disc/HLPS2-FILEIO.ELF
+          test -s build/disc/VALVE/HLPS2.TXT
 
       - name: Build isolated VU1 test ELF
         run: make -C ps2 vu1-test
@@ -68,6 +90,14 @@ jobs:
           name: hlps2-ps2-elfs
           path: |
             ps2/hlps2.elf
+            ps2/hlps2-fileio-test.elf
             ps2/hlps2-vu1-test.elf
             ps2/hlps2-vu1-triangle-test.elf
+          if-no-files-found: error
+
+      - name: Publish PS2 disc staging layout (not an ISO)
+        uses: actions/upload-artifact@v4
+        with:
+          name: hlps2-ps2-disc-staging
+          path: build/disc/
           if-no-files-found: error
