@@ -201,6 +201,8 @@ def preflight_game_dir(game_dir: Path, map_path: Path | None = None,
             )
             map_reports.append(report)
         except (OSError, ValueError, struct_error()) as exc:
+            if map_path is not None:
+                raise
             map_reports.append({
                 "path": str(candidate),
                 "error": str(exc),
