@@ -120,14 +120,14 @@ def find_value(pairs: list[tuple[str, object]], name: str):
 
 def resolve_search_path(raw: str, game_dir: Path, engine_root: Path | None) -> dict:
     expanded = raw.replace("\\", "/")
-    expanded = expanded.replace("|gameinfo_path|", str(game_dir))
+    expanded = expanded.replace("|gameinfo_path|", str(game_dir).replace("\\", "/").rstrip("/") + "/")
     unresolved = []
     marker = "|all_source_engine_paths|"
     if marker in expanded:
         if engine_root is None:
             unresolved.append("all_source_engine_paths")
         else:
-            expanded = expanded.replace(marker, str(engine_root))
+            expanded = expanded.replace(marker, str(engine_root).replace("\\", "/").rstrip("/") + "/")
     import re
     for macro in re.findall(r"\|([^|]+)\|", expanded):
         unresolved.append(macro)
