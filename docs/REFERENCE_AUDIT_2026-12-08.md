@@ -6,7 +6,7 @@ This note records a source-level audit of the public reference repositories as o
 
 - `retcon26/PS2-GMOD`: latest observed commit `646027c3730c6c38ac4096f083585afd6c71c4dc` (2026-10-14), v1.3.0.
 - `retcon26/retcons-mod`: latest observed commit `99fe6c485df6836e85de52f18334f923f549db04` (2026-10-29). Its parent commit documents v1.15.0; the newer commit adjusts train and prop conversion.
-- `ncrespo759-code/HLPS2-Engine`: branch `automation/ps2-sandbox-bsp-audit` remains at `332761bac5ff18be5e2912fff1ac6fbcac7abaa6`; PR #1 is open as draft. The default branch still describes the original Half-Life engine reconstruction, so the sandbox goal is not yet the repository's default-branch identity.
+- `ncrespo759-code/HLPS2-Engine`: before this audit commit, branch `automation/ps2-sandbox-bsp-audit` was at `332761bac5ff18be5e2912fff1ac6fbcac7abaa6`; this note is committed as `9db6fa700c628605841d1e84eaf22cd71f0bff90`. PR #1 is open as draft. The default branch still describes the original Half-Life engine reconstruction, so the sandbox goal is not yet the repository's default-branch identity.
 
 ## Renderer findings: important correction to earlier summaries
 
@@ -27,7 +27,7 @@ Reference sources:
 
 - `ps2/mem.c` probes the largest allocatable block, selects HIGH when it is at least 18 MiB, and otherwise selects LOW. Its comment estimates roughly 24 MiB free after program and renderer buffers; map loading can fall back to low-tier assets. This is a runtime measurement, not a fixed 24 MiB guarantee.
 - `ps2/input.c` maps the DualShock 2 left stick to movement and right stick to look, with a 0.2 deadzone; buttons are translated to the engine's PSP-style input state.
-- `ps2/audio.c` is the platform audio backend; verify its voice limits, sample-rate conversions and buffer behavior against the current source before copying any assumptions into HLPS2.
+- `ps2/audio.c` uses audsrv at 22050 Hz, 16-bit stereo and a 16-voice software mixer. Its mixer thread waits for IOP audio-buffer space before mixing and submitting the next block. Sound packs carry a source rate and per-entry rate divisor; voice playback computes a resampling step. These values are reference behavior, not yet an HLPS2 implementation.
 - `ps2/pakfs.c` is the reference package filesystem implementation. HLPS2 currently has inspection/conversion utilities, not an integrated runtime package filesystem.
 
 Reference sources:
